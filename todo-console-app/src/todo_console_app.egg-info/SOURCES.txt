@@ -1,0 +1,12 @@
+README.md
+pyproject.toml
+src/todo_app/__init__.py
+src/todo_app/main.py
+src/todo_app/manager.py
+src/todo_app/models.py
+src/todo_app/ui.py
+src/todo_console_app.egg-info/PKG-INFO
+src/todo_console_app.egg-info/SOURCES.txt
+src/todo_console_app.egg-info/dependency_links.txt
+src/todo_console_app.egg-info/top_level.txt
+tests/test_manager.py

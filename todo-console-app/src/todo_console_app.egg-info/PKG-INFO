@@ -1,0 +1,31 @@
+Metadata-Version: 2.4
+Name: todo-console-app
+Version: 0.1.0
+Summary: In-memory Todo console application
+Author: Automated Agent
+Classifier: Programming Language :: Python :: 3
+Classifier: License :: OSI Approved :: MIT License
+Classifier: Operating System :: OS Independent
+Requires-Python: >=3.12
+Description-Content-Type: text/markdown
+
+# Todo Console App (in-memory)
+
+This is a small Python 3.12+ in-memory Todo console application.
+
+Quickstart (from project root):
+
+```bash
+# Install editable package and run
+pip install -e ./todo-console-app
+python -m todo_app.main
+
+# Or without installing (adds src to PYTHONPATH):
+PYTHONPATH=./todo-console-app/src python -m todo_app.main
+```
+
+Tests:
+
+```bash
+pytest
+```

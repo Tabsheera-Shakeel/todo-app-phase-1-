@@ -1,55 +1,84 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Project Constitution — Python 3.12+ Console Application
 
-## Core Principles
+This document establishes the guiding principles for developing a high-quality, maintainable, and secure Python console application targeting Python 3.12 and newer. These principles are intended to be enforced via code review, CI checks, and developer education.
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+## 1. Clean Code
+- **PEP 8 compliance:** All code must follow PEP 8 style. Use `ruff` or `flake8` for linting and `black` for formatting as part of local and CI pipelines.
+- **Meaningful names:** Choose descriptive variable, function, and class names. Avoid abbreviations unless widely accepted.
+- **Small functions:** Functions should do one thing and be short enough to reason about. Prefer composition over long monolithic functions.
+- **Single responsibility:** Each module, class, and function should have a single responsibility.
+- **Explicit is better than implicit:** Prefer clear code over clever shortcuts.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+## 2. Modularity
+- **Separation of concerns:** Strictly separate Console UI (Input/Output) from Core Logic (Task Management, business rules, persistence). The console layer should only handle parsing input and rendering output; it must call into well-defined core interfaces.
+- **Public interfaces:** Define clear, small interfaces for the core logic. Core modules should expose pure functions or classes with minimal side effects, making them easy to test.
+- **Dependency injection:** Pass dependencies (e.g., storage adapters, clock, configuration) into core components rather than hard-coding them.
+- **Layering:** Typical layers: CLI/Console → Application (commands/orchestration) → Domain/Core (business logic) → Infrastructure (persistence, I/O).
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+## 3. Type Safety
+- **Mandatory type hints:** All public functions, methods, and module-level functions must have full Python type annotations using `typing` or `typing_extensions` when necessary.
+- **Use `mypy` in CI:** Enforce strictness levels in CI (`mypy --strict` or project-configured subset). Treat type-check failures as build failures.
+- **Type aliases & dataclasses:** Prefer `dataclasses.dataclass` with explicit field types for domain entities. Use `TypedDict` or `dataclass` for structured data where appropriate.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+## 4. Documentation
+- **Docstrings:** Every public module, class, and function must include a concise docstring describing intent, parameters, return values, and exceptions raised (use Google or NumPy docstring style consistently).
+- **README:** Provide a `README.md` at the project root with quickstart instructions, supported Python versions, and high-level architecture notes.
+- **In-code examples:** Where behavior is non-obvious, include short usage examples in docstrings.
+- **CHANGELOG:** Maintain a `CHANGELOG.md` following the Keep a Changelog style for notable changes and releases.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+## 5. Simplicity
+- **Prefer the standard library:** Use stdlib modules (e.g., `argparse`, `logging`, `dataclasses`, `pathlib`) before introducing external dependencies.
+- **Minimal dependencies:** Add external dependencies only when justified by clear value. Prefer small, well-maintained libs.
+- **Avoid over-engineering:** Start simple; refactor when real complexity is observed.
+- **YAGNI & KISS:** Do not implement unnecessary features or flexible abstractions until required.
 
-### [PRINCIPLE_6_NAME]
+## 6. Environment & Dependencies (reproducible & verifiable)
+- **Python version:** Target Python 3.12+. State this in `pyproject.toml`, `README.md`, and CI configuration.
+- **Virtual environment:** Recommend using `python -m venv .venv` (or `venv` manager of choice). Provide simple activation instructions for Windows (PowerShell) and Unix shells in the README.
+- **Dependency manifest:** Use `pyproject.toml` (PEP 621) as authoritative. For simple projects, `requirements.txt` + `requirements.lock` or a `poetry.lock` is acceptable. Pin exact versions for reproducibility in CI.
+- **Lock files:** Commit lock files where applicable (e.g., `poetry.lock`, `requirements.txt` generated by `pip-tools`) to ensure deterministic installs.
+- **Install reproducibly:** Provide a one-line install in `README.md`:
 
+  PowerShell:
+  ```powershell
+  python -m venv .venv
+  .\.venv\Scripts\Activate.ps1
+  python -m pip install -r requirements.txt
+  ```
 
-[PRINCIPLE__DESCRIPTION]
+  Unix / Git Bash / WSL:
+  ```bash
+  python -m venv .venv
+  source .venv/bin/activate
+  python -m pip install -r requirements.txt
+  ```
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+- **Environment validation:** Include a simple `scripts/check-env.sh` or `scripts/check-env.ps1` that verifies the Python version and required packages are installed.
+- **CI consistency:** Recreate environment in CI using the same `pyproject.toml` and lock files; fail the build on mismatch.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+## 7. Testing & Quality Gates
+- **Test coverage:** Provide unit tests for core logic using `pytest`. Mock console I/O in tests; test core logic independently of the UI.
+- **TDD-friendly tasks:** Encourage writing failing tests first for new features in tasks and specs.
+- **Linters & formatters in CI:** Run `ruff`/`flake8`, `black`, and `mypy` as part of CI checks. Fail the pipeline on linter/type failures.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## 8. Logging, Errors & Observability
+- **Structured logging:** Use `logging` with clear message templates and appropriate levels. Avoid printing in core modules.
+- **Error handling:** Define a small set of domain-specific exceptions. Surface user-facing errors at the Console UI layer with human-friendly messages.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+## 9. Security & Secrets
+- **No secrets in repo:** Never store API keys, tokens, or credentials in source control. Use environment variables or a secrets manager for CI.
+- **Safe execution:** When running agent or external scripts, require an explicit audit step and never run untrusted code without review.
 
-## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+## 10. Packaging & Distribution (optional)
+- **pyproject-based packaging:** If packaging, use `pyproject.toml` and build via `python -m build`. Include accurate `classifiers` and `requires-python` set to `>=3.12`.
+- **Entry points:** Provide a console script entry point in `pyproject.toml` for the CLI.
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+## Enforcement & Automation
+- **Pre-commit hooks:** Use `pre-commit` to run `black`, `ruff`, and basic `mypy` checks locally before commits.
+- **CI pipeline:** Enforce `format` → `lint` → `type-check` → `test` stages. Treat any failures as blocking merges.
+- **Review checklist:** Add a PR template that references this constitution and requires sign-off for deviations.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+---
+
+Revision: 2026-01-02
+Saved by: automation (spec kit)
